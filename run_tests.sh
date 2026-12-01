@@ -1,13 +1,14 @@
 #!/bin/sh
-# Rebuild cc.bf / cc.min.bf from src/, then check every tests/*.c against the system C compiler.
+# Rebuild cc.min.bf from src/, then check every tests/*.c against the system C compiler.
 set -eu
 cd "$(dirname "$0")"
-cat src/*.bf > cc.bf
-tr -cd '+\-<>[].,' < cc.bf > cc.min.bf
-[ -x tools/bfi ] || rustc -O -o tools/bfi tools/bfi.rs
 mkdir -p build
+# The annotated program is src/*.bf in order; cc.min.bf is that with every non-command removed.
+cat src/*.bf > build/cc.bf
+tr -cd '+\-<>[].,' < build/cc.bf > cc.min.bf
+[ -x tools/bfi ] || rustc -O -o tools/bfi tools/bfi.rs
 # 1. the annotated source must hold every pointer assertion and print the expected prelude
-./tools/bfi -d cc.bf < /dev/null | cmp -s - tests/expected_prelude.s || { echo "FAIL prelude"; exit 1; }
+./tools/bfi -d build/cc.bf < /dev/null | cmp -s - tests/expected_prelude.s || { echo "FAIL prelude"; exit 1; }
 echo "ok   prelude (annotated source, pointer assertions on)"
 fail=0
 for c in tests/*.c; do

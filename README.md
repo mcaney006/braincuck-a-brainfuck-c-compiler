@@ -3,8 +3,9 @@
 `cc.min.bf` is 41,273 Brainfuck commands and nothing else (`+ - < > [ ] . ,`).
 It reads C source on standard input and writes arm64 macOS assembly on standard output.
 
-`cc.bf` is the same program with comments and pointer-position notes; stripping every
-non-command character from it gives `cc.min.bf` byte for byte.
+`src/` holds the same program with comments and pointer-position notes, split into pieces.
+Joining the pieces in order and stripping every non-command character gives `cc.min.bf`
+byte for byte.
 
 ## Use it
 
@@ -24,7 +25,7 @@ cc prog.s -o prog                # assembles and links only; no C is compiled he
 The compiler also runs unchanged on a classic 30,000-cell interpreter and with any of the
 three end-of-input conventions (0, 255, cell unchanged).
 
-`./run_tests.sh` rebuilds `cc.bf` and `cc.min.bf` from `src/` and compares every program in
+`./run_tests.sh` rebuilds `cc.min.bf` from `src/` and compares every program in
 `tests/` (output and exit code) with the system C compiler.
 
 ## What C it accepts
@@ -85,8 +86,7 @@ The Brainfuck program is a single loop that handles one input character per pass
 | Path | What it is |
 | --- | --- |
 | `cc.min.bf` | The compiler: Brainfuck commands only |
-| `cc.bf` | The same compiler with comments and `{cell}` position notes |
-| `src/` | `cc.bf` in pieces, in order: setup, prelude text, lexer, word and keyword logic, token switch, frame pops |
+| `src/` | The same compiler with comments and `{cell}` position notes, in pieces, in order: setup, prelude text, lexer, word and keyword logic, token switch, frame pops |
 | `bfcc` | Runs the interpreter on `cc.min.bf`, then assembles and links |
 | `run_tests.sh`, `tests/` | Seven C programs checked against the system C compiler |
 | `tools/bfi.rs` | Test interpreter; with `-d` it checks every `{cell}` note |
@@ -97,8 +97,8 @@ The Brainfuck program is a single loop that handles one input character per pass
 
 The workflow runs three jobs on every push to `main` and on pull requests:
 
-1. **Test suite (arm64 macOS).** Runs `./run_tests.sh` and fails if `cc.bf` or `cc.min.bf`
-   no longer match `src/`.
+1. **Test suite (arm64 macOS).** Runs `./run_tests.sh` and fails if `cc.min.bf` no longer
+   matches `src/`.
 2. **Native build (x86-64 Linux).** Compiles `tools/bf2asm.c`, translates the compiler to
    assembly, and links it with NASM and `ld` into an executable that uses raw system calls
    and no libc. It must then produce the same assembly as the interpreter for every test

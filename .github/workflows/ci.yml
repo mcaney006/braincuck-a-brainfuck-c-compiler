@@ -32,8 +32,8 @@ jobs:
           uname -m
           ./run_tests.sh
 
-      - name: cc.bf and cc.min.bf must match src/
-        run: git diff --exit-code -- cc.bf cc.min.bf
+      - name: cc.min.bf must match src/
+        run: git diff --exit-code -- cc.min.bf
 
   # 2. Turn the compiler itself into a libc-free x86_64 Linux executable and prove it
   #    behaves exactly like the interpreted one.
@@ -59,7 +59,8 @@ jobs:
       - name: Assemble and link zero-dependency ELF binaries
         run: |
           mkdir -p out/elf
-          for f in *.bf; do
+          cat src/*.bf > cc.bf   # the annotated program, to prove comments translate away
+          for f in cc.bf cc.min.bf; do
             base="${f%.bf}"
             ./bf2asm "$f" "$TAPE_SIZE" > "out/elf/${base}.asm"
             nasm -f elf64 "out/elf/${base}.asm" -o "out/elf/${base}.o"

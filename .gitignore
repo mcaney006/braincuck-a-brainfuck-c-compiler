@@ -5,3 +5,4 @@ bf2asm
 out/
 *.s
 !tests/expected_prelude.s
+/cc.bf
