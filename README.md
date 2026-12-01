@@ -90,6 +90,21 @@ The Brainfuck program is a single loop that handles one input character per pass
 | `bfcc` | Runs the interpreter on `cc.min.bf`, then assembles and links |
 | `run_tests.sh`, `tests/` | Seven C programs checked against the system C compiler |
 | `tools/bfi.rs` | Test interpreter; with `-d` it checks every `{cell}` note |
+| `tools/bf2asm.c` | Brainfuck to x86-64 Linux assembly translator, used by CI to build the compiler as a libc-free executable |
+| `.github/workflows/ci.yml` | CI: the test suite on arm64 macOS, plus the native x86-64 Linux build |
+
+## Continuous integration
+
+The workflow runs three jobs on every push to `main` and on pull requests:
+
+1. **Test suite (arm64 macOS).** Runs `./run_tests.sh` and fails if `cc.bf` or `cc.min.bf`
+   no longer match `src/`.
+2. **Native build (x86-64 Linux).** Compiles `tools/bf2asm.c`, translates the compiler to
+   assembly, and links it with NASM and `ld` into an executable that uses raw system calls
+   and no libc. It must then produce the same assembly as the interpreter for every test
+   program.
+3. **Container.** Prints a system call profile of that executable and runs it from a
+   `FROM scratch` image.
 
 ## How it was written
 

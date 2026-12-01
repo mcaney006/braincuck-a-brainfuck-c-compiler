@@ -1,5 +1,7 @@
 # compiled test interpreter and test outputs
 tools/bfi
 build/
+bf2asm
+out/
 *.s
 !tests/expected_prelude.s
