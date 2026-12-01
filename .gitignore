@@ -1,0 +1,5 @@
+# compiled test interpreter and test outputs
+tools/bfi
+build/
+*.s
+!tests/expected_prelude.s

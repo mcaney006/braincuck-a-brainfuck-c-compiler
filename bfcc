@@ -1,0 +1,13 @@
+#!/bin/sh
+# Compile one C file with the Brainfuck C compiler (cc.min.bf), then let the
+# system assembler and linker turn the emitted assembly into a program.
+# usage: ./bfcc file.c [output]
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+[ $# -ge 1 ] || { echo "usage: bfcc file.c [output]" >&2; exit 2; }
+src=$1
+out=${2:-${1%.c}}
+[ -x "$here/tools/bfi" ] || rustc -O -o "$here/tools/bfi" "$here/tools/bfi.rs"
+"$here/tools/bfi" "$here/cc.min.bf" < "$src" > "$out.s"
+# cc is given assembly only: it assembles and links, it does not compile any C here.
+cc "$out.s" -o "$out"
